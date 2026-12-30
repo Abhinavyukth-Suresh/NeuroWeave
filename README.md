@@ -125,6 +125,6 @@ See BENCHMARKS.md, results.json and torch-results.json. This is a single-thread 
 The extracted folder is a Git repository on main, with no remote configured. If your extractor omits the hidden .git directory, the archive also includes NeuroWeave.bundle. Recover Git history with `git clone NeuroWeave.bundle my-neuroweave` and rebuild inside the clone.
 
 
-##Development & Tooling
+## Development & Tooling
 
 The core logic, system architecture, and algorithmic design were created by the author. AI coding assistants were used to accelerate refactoring and benchmarking, and to guide performance optimizations from the benchmark analysis. All implementations were reviewed and verified by the author.
