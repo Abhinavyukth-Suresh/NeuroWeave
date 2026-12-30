@@ -1,0 +1,131 @@
+{
+  "torch": "2.15.0+cpu",
+  "results": {
+    "RNN": {
+      "shape": [
+        8,
+        32,
+        64
+      ],
+      "inference_us": {
+        "panel": 93.13,
+        "torch": 618.6
+      },
+      "runs_us": [
+        {
+          "panel": 123.0,
+          "torch": 1138.57
+        },
+        {
+          "panel": 93.13,
+          "torch": 579.13
+        },
+        {
+          "panel": 84.03,
+          "torch": 618.6
+        }
+      ]
+    },
+    "GRU": {
+      "shape": [
+        8,
+        32,
+        64
+      ],
+      "inference_us": {
+        "panel": 197.93,
+        "torch": 1558.6
+      },
+      "runs_us": [
+        {
+          "panel": 264.4,
+          "torch": 2717.87
+        },
+        {
+          "panel": 171.97,
+          "torch": 982.4
+        },
+        {
+          "panel": 197.93,
+          "torch": 1558.6
+        }
+      ]
+    },
+    "LSTM": {
+      "shape": [
+        8,
+        32,
+        64
+      ],
+      "inference_us": {
+        "panel": 267.47,
+        "torch": 477.97
+      },
+      "runs_us": [
+        {
+          "panel": 366.8,
+          "torch": 723.33
+        },
+        {
+          "panel": 267.47,
+          "torch": 477.97
+        },
+        {
+          "panel": 242.17,
+          "torch": 406.37
+        }
+      ]
+    },
+    "Attention": {
+      "shape": [
+        4,
+        64,
+        128
+      ],
+      "inference_us": {
+        "panel": 853.5,
+        "torch": 1073.23
+      },
+      "runs_us": [
+        {
+          "panel": 1453.23,
+          "torch": 1673.07
+        },
+        {
+          "panel": 853.5,
+          "torch": 1073.23
+        },
+        {
+          "panel": 697.57,
+          "torch": 894.87
+        }
+      ]
+    },
+    "ConvBN": {
+      "shape": [
+        4,
+        28,
+        28,
+        3
+      ],
+      "inference_us": {
+        "panel": 294.47,
+        "torch": 326.0
+      },
+      "runs_us": [
+        {
+          "panel": 363.97,
+          "torch": 436.03
+        },
+        {
+          "panel": 294.47,
+          "torch": 326.0
+        },
+        {
+          "panel": 194.27,
+          "torch": 208.57
+        }
+      ]
+    }
+  }
+}
