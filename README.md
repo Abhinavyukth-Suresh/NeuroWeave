@@ -123,3 +123,8 @@ python benchmark_torch.py
 See BENCHMARKS.md, results.json and torch-results.json. This is a single-thread CPU implementation of the supplied sequential layers. It does not import existing Keras or PyTorch graphs. A plan owns mutable workspace and is unsuitable for simultaneous calls. It keeps intermediate activations and gradient buffers even for inference. Attention stores O(batch × heads × time²) probabilities, convolution may allocate a full patch matrix, and long recurrent sequences create many tape records. Use manageable batch and sequence sizes. Inputs require positive dimensions. Hardware and shape determine speed.
 
 The extracted folder is a Git repository on main, with no remote configured. If your extractor omits the hidden .git directory, the archive also includes NeuroWeave.bundle. Recover Git history with `git clone NeuroWeave.bundle my-neuroweave` and rebuild inside the clone.
+
+
+##Development & Tooling
+
+The core logic, system architecture, and algorithmic design were created by the author. AI coding assistants were used to accelerate refactoring and benchmarking, and to guide performance optimizations from the benchmark analysis. All implementations were reviewed and verified by the author.
