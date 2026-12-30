@@ -18,4 +18,4 @@ history=model.fit(x[:507],y[:507],epochs=10,batch_size=32,
                   validation_data=(x[507:],y[507:]))
 print(model.evaluate(x[507:],y[507:]))
 print("Predicted classes",model.predict(x[:5]).argmax(axis=-1))
-model.save_weights("build/classifier.npz")
+#model.save_weights("build/classifier.npz")
