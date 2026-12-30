@@ -1,11 +1,11 @@
-#include "panel.h"
+#include "neuroweave.h"
 #include <math.h>
 #include <string.h>
 #include <stdint.h>
 
-#if defined(__AVX512F__) && !defined(PN_BASELINE)
+#if defined(__AVX512F__) && !defined(NW_BASELINE)
 #define L 16
-#elif defined(__AVX2__) && !defined(PN_BASELINE)
+#elif defined(__AVX2__) && !defined(NW_BASELINE)
 #define L 8
 #else
 #define L 4
@@ -14,10 +14,10 @@
 typedef float Vec __attribute__((vector_size(L*4)));
 static inline Vec load(const float *p){ Vec x; memcpy(&x,p,sizeof(x)); return x; }
 static inline void store(float *p,Vec x){ memcpy(p,&x,sizeof(x)); }
-API int pn_width(void){return L;}
-API size_t pn_size(void){return sizeof(Op);}
+API int nw_width(void){return L;}
+API size_t nw_size(void){return sizeof(Op);}
 
-API void pn_pack(Op *o){
+API void nw_pack(Op *o){
     int n=o->n,k=o->k;
     for(int j=0;j<n;j+=P){
         int len=n-j<P?n-j:P;
@@ -88,9 +88,9 @@ static void linear(Op *o){
     }
     if(end<n) plain(o,end);
 }
-API void pn_linear(Op *o,int reps,int repack){
+API void nw_linear(Op *o,int reps,int repack){
     for(int i=0;i<reps;i++){
-        if(repack && o->mode>=2) pn_pack(o);
+        if(repack && o->mode>=2) nw_pack(o);
         linear(o);
     }
 }
@@ -436,7 +436,7 @@ static void attention(Op *o,int back){
         }
     }
 }
-API void pn_run(Op *ops,int count,int train,int backward){
+API void nw_run(Op *ops,int count,int train,int backward){
     for(int i=0;i<count;i++){
         Op *o=ops+(backward?count-1-i:i);
         switch(o->kind){
@@ -450,12 +450,12 @@ API void pn_run(Op *ops,int count,int train,int backward){
         }
     }
 }
-API void pn_sgd(float *x,const float *g,size_t n,float rate){
+API void nw_sgd(float *x,const float *g,size_t n,float rate){
     for(size_t i=0;i<n;i++) x[i]-=rate*g[i];
 }
 
 /* SGD, Adagrad, RMSprop, Adam and AdamW. bc = 1-beta^step. */
-API void pn_update(float *restrict x,const float *restrict g,
+API void nw_update(float *restrict x,const float *restrict g,
                    float *restrict m,float *restrict v,size_t n,
                    int kind,float lr,float b1,float b2,float eps,
                    float decay,float bc1,float bc2,int nesterov){

@@ -1,6 +1,6 @@
 """A synthetic nonlinear regression example. No datasets or PyTorch required."""
 import numpy as np
-from panelnet import Sequential, Dense, Activation
+from neuroweave import Sequential, Dense, Activation
 
 rng=np.random.default_rng(22)
 x=rng.standard_normal((64,32),dtype=np.float32)

@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 import torch
 import torch.nn.functional as F
-import panelnet as pn
+import neuroweave as nw
 
 torch.set_num_threads(1)
 
@@ -11,7 +11,7 @@ class Reference(unittest.TestCase):
     def check(self,layers,shape,fn,layout="packed8"):
         rng=np.random.default_rng(17)
         x=rng.normal(size=shape).astype("f")
-        p=pn.Sequential(*layers).compile(shape,seed=41,layout=layout)
+        p=nw.Sequential(*layers).compile(shape,seed=41,layout=layout)
         # Nonzero gate biases exercise the reset-after GRU equations.
         for key,arr in p.params.items():
             if key.endswith(".b"):
@@ -40,11 +40,11 @@ class Reference(unittest.TestCase):
             z=F.conv2d(x.permute(0,3,1,2),kernel,w["0.b"],stride=2,padding=1)
             z=F.batch_norm(z,None,None,w["1.scale"],w["1.bias"],training=True)
             return z.permute(0,2,3,1).relu().flatten(1)@w["4.W"]+w["4.b"]
-        self.check([pn.Conv2D(7,3,2,1),pn.BatchNorm(),pn.Activation("relu"),
-                    pn.Flatten(),pn.Dense(5)],(3,7,8,3),reference)
+        self.check([nw.Conv2D(7,3,2,1),nw.BatchNorm(),nw.Activation("relu"),
+                    nw.Flatten(),nw.Dense(5)],(3,7,8,3),reference)
 
     def test_rnn(self):
-        for kind in (pn.RNN,pn.GRU,pn.LSTM):
+        for kind in (nw.RNN,nw.GRU,nw.LSTM):
             def reference(x,w):
                 ctor=getattr(torch.nn,kind.__name__)
                 r=ctor(5,7,batch_first=True)
@@ -55,7 +55,7 @@ class Reference(unittest.TestCase):
                 self.check([kind(7)],(3,5,5),reference)
 
     def test_vector_gates(self):
-        for kind in (pn.RNN,pn.GRU,pn.LSTM):
+        for kind in (nw.RNN,nw.GRU,nw.LSTM):
             def reference(x,w):
                 r=getattr(torch.nn,kind.__name__)(33,35,batch_first=True)
                 mapping={"weight_ih_l0":w["0.input.W"].T,"weight_hh_l0":w["0.hidden.W"].T,
@@ -69,7 +69,7 @@ class Reference(unittest.TestCase):
                    for s in ("q","k","v")]
             out=F.scaled_dot_product_attention(q,k,v,is_causal=True)
             return out.transpose(1,2).reshape(2,33,64)@w["0.out.W"]+w["0.out.b"]
-        self.check([pn.Attention(2,True)],(2,33,64),reference)
+        self.check([nw.Attention(2,True)],(2,33,64),reference)
 
     def test_attention(self):
         for causal in [True,False]:
@@ -78,17 +78,17 @@ class Reference(unittest.TestCase):
                        for s in ("q","k","v")]
                 out=F.scaled_dot_product_attention(q,k,v,is_causal=causal)
                 return out.transpose(1,2).reshape(2,7,12)@w["0.out.W"]+w["0.out.b"]
-            self.check([pn.Attention(3,causal)],(2,7,12),reference)
+            self.check([nw.Attention(3,causal)],(2,7,12),reference)
 
     def test_activations(self):
         for name,fn in [("tanh",torch.tanh),("relu",F.relu),("silu",F.silu),
                         ("leaky_relu",F.leaky_relu),("sigmoid",torch.sigmoid),
                         ("gelu",F.gelu),("softmax",lambda x:x.softmax(-1))]:
-            self.check([pn.Activation(name)],(4,17),lambda x,w:fn(x))
+            self.check([nw.Activation(name)],(4,17),lambda x,w:fn(x))
 
     def test_layouts(self):
         for layout in ["plain","tiled","packed4","packed8","auto"]:
-            self.check([pn.Dense(71),pn.Activation("relu"),pn.Dense(33)],(19,47),
+            self.check([nw.Dense(71),nw.Activation("relu"),nw.Dense(33)],(19,47),
                        lambda x,w:(x@w["0.W"]+w["0.b"]).relu()@w["2.W"]+w["2.b"],layout)
 
 if __name__=="__main__":

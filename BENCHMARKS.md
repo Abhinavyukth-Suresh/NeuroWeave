@@ -4,7 +4,7 @@ Intel Core i5-1135G7, Windows x64, GCC 14.2.0 native build, 16 FP32 lanes. One t
 
 ## Three-layer inference
 
-Widths 256 → 256 → 256 → 128 with ReLU after the first two projections. NumPy 2.5.4 uses OpenBLAS 0.3.34.106.0. Both paths reuse output storage. PanelNet copies inputs to its workspace and returns a borrowed output. The NumPy version uses out= and in-place bias and ReLU operations. Every output is checked before measurement.
+Widths 256 → 256 → 256 → 128 with ReLU after the first two projections. NumPy 2.5.4 uses OpenBLAS 0.3.34.106.0. Both paths reuse output storage. NeuroWeave copies inputs to its workspace and returns a borrowed output. The NumPy version uses out= and in-place bias and ReLU operations. Every output is checked before measurement.
 
 | Batch | Tiled row major | Persistent packed8 | Repack8 every call | Auto | NumPy | Auto speedup |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -28,9 +28,9 @@ Auto selected tiled row-major for both projections. The optimizer changes every 
 
 ## CPU PyTorch comparison
 
-Eager PyTorch 2.15.0+cpu, inference mode, matched weights and inputs, no graph compiler. The PanelNet call returns an independent copy here. PyTorch consumes a tensor prepared before timing. Convolution uses channels-last storage. Values were checked for agreement. Times include Python module invocation. Other runtimes and compiled PyTorch may yield different results.
+Eager PyTorch 2.15.0+cpu, inference mode, matched weights and inputs, no graph compiler. The NeuroWeave call returns an independent copy here. PyTorch consumes a tensor prepared before timing. Convolution uses channels-last storage. Values were checked for agreement. Times include Python module invocation. Other runtimes and compiled PyTorch may yield different results.
 
-| Model | Input | PanelNet | PyTorch |
+| Model | Input | NeuroWeave | PyTorch |
 |---|---|---:|---:|
 | Tanh RNN, hidden 64 | 8 × 32 × 64 | 93.13 | 618.60 |
 | GRU, hidden 64 | 8 × 32 × 64 | 197.93 | 1558.60 |

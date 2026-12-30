@@ -3,8 +3,8 @@ import ctypes as ct
 import numpy as np
 from ._engine import _c, _ptr
 
-_c.pn_update.restype=None
-_c.pn_update.argtypes=[ct.c_void_p]*4+[ct.c_size_t,ct.c_int]+[ct.c_float]*7+[ct.c_int]
+_c.nw_update.restype=None
+_c.nw_update.argtypes=[ct.c_void_p]*4+[ct.c_size_t,ct.c_int]+[ct.c_float]*7+[ct.c_int]
 
 class Optimizer:
     def __init__(self,kind,learning_rate,b1=0.,b2=0.,epsilon=1e-8,decay=0.,nesterov=False):
@@ -42,7 +42,7 @@ class Optimizer:
         t=self.iterations+1
         for key,p in model.params.items():
             m,v=self._state[key]
-            _c.pn_update(_ptr(p),_ptr(model.grads[key]),_ptr(m),_ptr(v),p.size,
+            _c.nw_update(_ptr(p),_ptr(model.grads[key]),_ptr(m),_ptr(v),p.size,
                          self.kind,self.learning_rate,self.b1,self.b2,self.epsilon,
                          self.decay,1-self.b1**t,1-self.b2**t,self.nesterov)
         self.iterations=t

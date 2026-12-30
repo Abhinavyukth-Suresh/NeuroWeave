@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 import numpy as np
-from panelnet import Sequential, Dense, Activation, BatchNorm, GRU, LSTM, Conv2D
+from neuroweave import Sequential, Dense, Activation, BatchNorm, GRU, LSTM, Conv2D
 
 class Tests(unittest.TestCase):
     def test_train(self):

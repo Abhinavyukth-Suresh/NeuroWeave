@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 import torch
-from panelnet import Sequential, Dense, optimizers as o, losses
+from neuroweave import Sequential, Dense, optimizers as o, losses
 import torch.nn.functional as F
 
 class Updates(unittest.TestCase):

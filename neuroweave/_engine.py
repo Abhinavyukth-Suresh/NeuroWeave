@@ -13,19 +13,19 @@ class _Op(ct.Structure):
         (s,ct.c_void_p) for s in "x w b y dx dw db dy aux extra pack state ds next dn".split()]
 
 _ext = {"darwin":".dylib","win32":".dll"}.get(sys.platform,".so")
-_file = Path(__file__).resolve().parents[1]/"build"/("panel"+_ext)
+_file = Path(__file__).resolve().parents[1]/"build"/("neuroweave"+_ext)
 if not _file.exists():
-    raise ImportError("Run python build.py at the project root before importing panelnet")
+    raise ImportError("Run python build.py at the project root before importing neuroweave")
 _c = ct.CDLL(str(_file))
-_c.pn_size.restype = ct.c_size_t
-if _c.pn_size()!=ct.sizeof(_Op):
+_c.nw_size.restype = ct.c_size_t
+if _c.nw_size()!=ct.sizeof(_Op):
     raise ImportError("ABI mismatch. Rebuild the library.")
-WIDTH = _c.pn_width()
+WIDTH = _c.nw_width()
 for key, sig in {
-    "pn_pack":[ct.POINTER(_Op)],
-    "pn_linear":[ct.POINTER(_Op),ct.c_int,ct.c_int],
-    "pn_run":[ct.POINTER(_Op),ct.c_int,ct.c_int,ct.c_int],
-    "pn_sgd":[ct.c_void_p,ct.c_void_p,ct.c_size_t,ct.c_float],
+    "nw_pack":[ct.POINTER(_Op)],
+    "nw_linear":[ct.POINTER(_Op),ct.c_int,ct.c_int],
+    "nw_run":[ct.POINTER(_Op),ct.c_int,ct.c_int,ct.c_int],
+    "nw_sgd":[ct.c_void_p,ct.c_void_p,ct.c_size_t,ct.c_float],
 }.items():
     f=getattr(_c,key)
     f.argtypes=sig
@@ -207,12 +207,12 @@ class Plan:
             x=self._rng.standard_normal((m,k),dtype=np.float32)
             y=np.empty((m,n),np.float32)
             probe.x,probe.y,probe.pack=map(_ptr,(x,y,w))
-            _c.pn_pack(probe)
+            _c.nw_pack(probe)
             reps=max(1,min(64,1500000//(m*n*k)))
             candidates=[0,1,2,3] if layout=="auto" else [_LAYOUT.index(layout)]
             timings={}
             probe.mode=0
-            _c.pn_linear(probe,1,0)
+            _c.nw_linear(probe,1,0)
             ref=y.copy()
             # One shared recurrent matrix is refreshed once per optimizer update.
             refresh=0
@@ -221,18 +221,18 @@ class Plan:
                 for _ in range(7):
                     start=perf_counter_ns()
                     for _ in range(reps):
-                        _c.pn_pack(probe)
+                        _c.nw_pack(probe)
                     samples.append((perf_counter_ns()-start)/reps)
                 refresh=median(samples)/len(group)
             for mode in candidates:
                 probe.mode=mode
-                _c.pn_linear(probe,1,0)
+                _c.nw_linear(probe,1,0)
                 if not np.allclose(y,ref,rtol=2e-4,atol=2e-5):
                     raise RuntimeError(f"kernel mismatch at {key} mode {mode}")
                 samples=[]
                 for _ in range(5):
                     start=perf_counter_ns()
-                    _c.pn_linear(probe,reps,0)
+                    _c.nw_linear(probe,reps,0)
                     samples.append((perf_counter_ns()-start)/reps)
                 timings[_LAYOUT[mode]]=(median(samples)+(refresh if mode>=2 else 0))/1e3
             choice=min(timings,key=timings.get)
@@ -250,14 +250,14 @@ class Plan:
         """Refresh packed copies after external in-place NumPy weight edits."""
         self._ready=False
         for op in self._packed:
-            _c.pn_pack(op)
+            _c.nw_pack(op)
 
     def __call__(self,x,*,training=False,copy=True):
         x=np.asarray(x,dtype=np.float32)
         if x.shape!=self.input_shape:
             raise ValueError(f"compiled for {self.input_shape}, received {x.shape}")
         np.copyto(self._input[0],x)
-        _c.pn_run(self._tape,len(self._ops),int(bool(training)),0)
+        _c.nw_run(self._tape,len(self._ops),int(bool(training)),0)
         self._ready=bool(training)
         y=self._output[0]
         return y.copy() if copy else y
@@ -272,7 +272,7 @@ class Plan:
         for g in self._zeros:
             g.fill(0)
         np.copyto(self._output[1],grad)
-        _c.pn_run(self._tape,len(self._ops),1,1)
+        _c.nw_run(self._tape,len(self._ops),1,1)
         self._ready=False
         return self._input[1].copy()
 
@@ -281,7 +281,7 @@ class Plan:
         if self._ready:
             raise RuntimeError("call backward before step")
         for x,g,n in self._updates:
-            _c.pn_sgd(x,g,n,lr)
+            _c.nw_sgd(x,g,n,lr)
         self.sync()
 
     def save(self,path):

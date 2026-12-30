@@ -1,13 +1,13 @@
-"""Train a small classifier using only NumPy and PanelNet."""
+"""Train a small classifier using only NumPy and NeuroWeave."""
 import numpy as np
-import panelnet as pn
-from panelnet import layers, activations, optimizers, losses
+import neuroweave as nw
+from neuroweave import layers, activations, optimizers, losses
 
 rng=np.random.default_rng(41)
 x=rng.standard_normal((635,16),dtype=np.float32)
 y=(x@rng.standard_normal((16,3))).argmax(axis=1)
 
-model=pn.models.Sequential([
+model=nw.models.Sequential([
     layers.Dense(48, activation=activations.relu),
     layers.Dense(3)
 ])

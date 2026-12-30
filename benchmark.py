@@ -8,7 +8,7 @@ import json
 import sys
 import numpy as np
 from threadpoolctl import threadpool_info, threadpool_limits
-import panelnet as pn
+import neuroweave as nw
 
 def measure(functions,repeats):
     samples={k:[] for k in functions}
@@ -28,8 +28,8 @@ def measure(functions,repeats):
 def mlp(batch):
     shape=(batch,256)
     x=np.random.default_rng(8).normal(size=shape).astype("f")
-    model=pn.Sequential(pn.Dense(256),pn.Activation("relu"),pn.Dense(256),
-                        pn.Activation("relu"),pn.Dense(128))
+    model=nw.Sequential(nw.Dense(256),nw.Activation("relu"),nw.Dense(256),
+                        nw.Activation("relu"),nw.Dense(128))
     start=perf_counter_ns()
     auto=model.compile(shape)
     compile_ms=(perf_counter_ns()-start)/1e6
@@ -63,7 +63,7 @@ def training():
     # Identical training batches, including input gradients, SGD and refresh.
     x=np.random.default_rng(1).normal(size=(32,256)).astype("f")
     target=x[:,:128]
-    model=pn.Sequential(pn.Dense(256),pn.Activation("relu"),pn.Dense(128))
+    model=nw.Sequential(nw.Dense(256),nw.Activation("relu"),nw.Dense(128))
     plans={s:model.compile(x.shape,layout=s,objective="training")
            for s in ("plain","tiled","packed8","auto")}
     def train(p):
@@ -92,15 +92,15 @@ def training():
 
 def other():
     examples={
-        "conv_bn":((4,28,28,3),[pn.Conv2D(32,3,1,1),pn.BatchNorm(),pn.Activation("relu")]),
-        "gru":((8,32,64),[pn.GRU(64)]),
-        "lstm":((8,32,64),[pn.LSTM(64)]),
-        "rnn":((8,32,64),[pn.RNN(64)]),
-        "attention":((4,64,128),[pn.Attention(4,True)])}
+        "conv_bn":((4,28,28,3),[nw.Conv2D(32,3,1,1),nw.BatchNorm(),nw.Activation("relu")]),
+        "gru":((8,32,64),[nw.GRU(64)]),
+        "lstm":((8,32,64),[nw.LSTM(64)]),
+        "rnn":((8,32,64),[nw.RNN(64)]),
+        "attention":((4,64,128),[nw.Attention(4,True)])}
     out={}
     for key,(shape,layers) in examples.items():
         x=np.random.default_rng(42).normal(size=shape).astype("f")
-        model=pn.Sequential(*layers)
+        model=nw.Sequential(*layers)
         plans={s:model.compile(shape,layout=s) for s in ("plain","packed8","auto")}
         funcs={s:(lambda p=p:p(x,copy=False)) for s,p in plans.items()}
         for f in funcs.values():
@@ -113,6 +113,6 @@ if __name__=="__main__":
         info=[i for i in threadpool_info() if i["user_api"]=="blas"]
         if len(info)!=1 or info[0]["internal_api"]!="openblas" or info[0]["num_threads"]!=1:
             sys.exit("Use a NumPy build with single-thread OpenBLAS for this comparison.")
-        results=dict(width=pn.WIDTH,numpy=np.__version__,openblas=info[0]["version"],
+        results=dict(width=nw.WIDTH,numpy=np.__version__,openblas=info[0]["version"],
                      mlp=[mlp(m) for m in (1,8,32,128,512)],training=training(),other=other())
         print(json.dumps(results,indent=2))

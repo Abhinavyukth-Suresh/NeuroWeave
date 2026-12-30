@@ -1,14 +1,14 @@
 import unittest
 import numpy as np
-import panelnet as pn
-from panelnet import layers, activations, optimizers, losses
+import neuroweave as nw
+from neuroweave import layers, activations, optimizers, losses
 
 class Framework(unittest.TestCase):
     def test_remainder(self):
         rng=np.random.default_rng(77)
         x=rng.normal(size=(45,5)).astype("f")
         y=(x[:,0]>0).astype(np.int64)
-        model=pn.models.Sequential()
+        model=nw.models.Sequential()
         model.add(layers.Dense(16,activation=activations.relu))
         model.add(layers.Dense(2))
         model.compile(optimizer=optimizers.Adam(0.02),
@@ -23,7 +23,7 @@ class Framework(unittest.TestCase):
     def test_manual_optimizers(self):
         x=np.ones((4,3),"f")
         for name in ("sgd","adagrad","rmsprop","adam","adamw"):
-            p=pn.Sequential([layers.Dense(2)]).compile(x.shape,optimizer=name)
+            p=nw.Sequential([layers.Dense(2)]).compile(x.shape,optimizer=name)
             old=p(x,training=True)
             p.backward(old)
             p.apply_gradients()
@@ -39,7 +39,7 @@ class Framework(unittest.TestCase):
             np.testing.assert_allclose(g,0,atol=1e-6)
 
     def test_sequence(self):
-        m=pn.Sequential([layers.GRU(8),layers.MultiHeadAttention(2),
+        m=nw.Sequential([layers.GRU(8),layers.MultiHeadAttention(2),
                          layers.LSTM(9,False),layers.Dense(1,activation="sigmoid")])
         m.compile(optimizer="rmsprop",loss="binary_crossentropy")
         stats=m.train_on_batch(np.ones((3,5,7)),np.ones((3,1)))

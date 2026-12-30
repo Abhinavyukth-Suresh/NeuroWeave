@@ -1,4 +1,4 @@
-# PanelNet
+# NeuroWeave
 
 Define a sequential FP32 CPU network in Python, train on NumPy arrays and run a compiled C operation tape through ctypes. The compiler times weight layouts for each projection on the host CPU. C handles the forward pass, gradients and parameter updates. Python handles graph construction, mini-batches, losses and metrics.
 
@@ -20,22 +20,22 @@ $env:Path = "C:\msys64\mingw64\bin;$env:Path"
 python build.py --cc gcc --target native
 ```
 
-The build produces build/panel.dll on Windows, build/panel.so on Linux and build/panel.dylib on macOS. Restart Python before rebuilding or switching targets. Native binaries use this CPU's features. Rebuild after moving to another CPU. Available targets include native, portable, avx2, avx512 and neon (ARM64). Explicit ISA targets require matching hardware. No runtime ISA dispatch is performed. The portable build uses the compiler baseline and four FP32 lanes. Windows x64 was tested. Other platforms are unverified.
+The build produces build/neuroweave.dll on Windows, build/neuroweave.so on Linux and build/neuroweave.dylib on macOS. Restart Python before rebuilding or switching targets. Native binaries use this CPU's features. Rebuild after moving to another CPU. Available targets include native, portable, avx2, avx512 and neon (ARM64). Explicit ISA targets require matching hardware. No runtime ISA dispatch is performed. The portable build uses the compiler baseline and four FP32 lanes. Windows x64 was tested. Other platforms are unverified.
 
-To use from another project, put the directory containing both panelnet/ and build/ on PYTHONPATH. NumPy is the sole Python runtime dependency. threadpoolctl is used for benchmarks. PyTorch is optional for reference tests and comparisons.
+To use from another project, put the directory containing both neuroweave/ and build/ on PYTHONPATH. NumPy is the sole Python runtime dependency. threadpoolctl is used for benchmarks. PyTorch is optional for reference tests and comparisons.
 
 ## Train a classifier
 
 ```python
 import numpy as np
-import panelnet as pn
-from panelnet import layers, activations, optimizers, losses
+import neuroweave as nw
+from neuroweave import layers, activations, optimizers, losses
 
 rng = np.random.default_rng(42)
 x = rng.normal(size=(513, 24)).astype("float32")
 labels = np.argmax(x[:, :4], axis=1)
 
-network = pn.models.Sequential([
+network = nw.models.Sequential([
     layers.Dense(64, activation=activations.relu),
     layers.BatchNormalization(),
     layers.Dense(4)
@@ -56,7 +56,7 @@ For a fresh model, compile the same architecture with an explicit input_shape in
 ## Manual training
 
 ```python
-from panelnet import Sequential, Dense, optimizers
+from neuroweave import Sequential, Dense, optimizers
 
 model = Sequential(Dense(16, activation="tanh"), Dense(4))
 plan = model.compile((32, 24), optimizer=optimizers.AdamW(0.001))
@@ -88,12 +88,12 @@ Calling backward consumes one training forward. It returns the input gradient an
 For classification use logits with from_logits=True for numerical stability. For probability inputs use sigmoid or softmax and from_logits=False. Sparse labels are integer class indices. Dense targets have the prediction shape. Custom losses accept (target, prediction) and return (scalar_loss, output_gradient). The optional accuracy metric covers binary and single-label classification.
 
 ```python
-cnn = pn.Sequential([
+cnn = nw.Sequential([
     layers.Conv2D(16, 3, padding=1), layers.BatchNorm(),
     activations.relu, layers.Flatten(), layers.Dense(10)
 ]).compile((8, 28, 28, 1))
 
-sequence = pn.Sequential([
+sequence = nw.Sequential([
     layers.GRU(64), layers.Attention(heads=4, causal=True),
     layers.LSTM(32, return_sequences=False), layers.Dense(2)
 ]).compile((8, 24, 12), optimizer="adam")
@@ -122,4 +122,4 @@ python benchmark_torch.py
 
 See BENCHMARKS.md, results.json and torch-results.json. This is a single-thread CPU implementation of the supplied sequential layers. It does not import existing Keras or PyTorch graphs. A plan owns mutable workspace and is unsuitable for simultaneous calls. It keeps intermediate activations and gradient buffers even for inference. Attention stores O(batch × heads × time²) probabilities, convolution may allocate a full patch matrix, and long recurrent sequences create many tape records. Use manageable batch and sequence sizes. Inputs require positive dimensions. Hardware and shape determine speed.
 
-The release includes PanelNet.bundle. Recover Git history with `git clone PanelNet.bundle my-panelnet` and rebuild inside the clone.
+The extracted folder is a Git repository on main, with no remote configured. If your extractor omits the hidden .git directory, the archive also includes NeuroWeave.bundle. Recover Git history with `git clone NeuroWeave.bundle my-neuroweave` and rebuild inside the clone.
